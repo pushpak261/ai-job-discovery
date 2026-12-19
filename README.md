@@ -2,11 +2,17 @@
 
 [![Job discovery checks](https://github.com/pushpak261/ai-job-discovery/actions/workflows/ci.yml/badge.svg)](https://github.com/pushpak261/ai-job-discovery/actions/workflows/ci.yml)
 
-A public, runnable portfolio edition of my résumé project.
+Rank job listings against a skills profile and inspect the evidence behind each result. The offline API uses TF-IDF cosine similarity, skill aliases and explicit review rules. It runs without credentials or external model calls.
 
-**Full application source:** [job-discovery-platform/](job-discovery-platform/README.md) contains the sanitized original React/TypeScript dashboard, FastAPI backend, agent/provider integrations, services, migrations and test suites. The lightweight offline demo below remains independently runnable. It demonstrates explainable opportunity matching, TF-IDF/cosine relevance, normalized listing deduplication, and transparent screening signals using fictional data.
+- [FastAPI and React application](job-discovery-platform/README.md) — dashboard, provider integrations, services, migrations and tests. The published snapshot excludes private résumés, logs, credentials and operational data.
+- [Offline ranking pipeline](job_discovery/pipeline.py) — reproducible Python example using [fictional listings](examples/shortlist.json). It does not apply for jobs.
+- [Duplicate handling tests](tests/test_duplicates.py) — compare the complete output across all six permutations of a three-listing batch.
 
-**Scope:** The original project is a larger private Python/FastAPI/React system with optional Gemini matching, operational workflows and application history. The root demo extracts reviewed source modules for skill evidence and similarity, and adds AI-assisted demonstration adapters, API validation, synthetic fixtures and tests. A separate sanitized snapshot of the full application is included in `job-discovery-platform/`. The public snapshot excludes personal résumés, credentials, log files, database records and private Git history. The root demo does not call an AI provider or submit job applications; the application platform retains configurable integrations.
+## What happens when two sources disagree?
+
+Suppose one copy advertises a Java role and another asks for a registration fee. Keeping only the first copy could hide the fee. The offline pipeline groups normalized title, company and location before computing document frequencies. It returns the contributing `source_ids`, counts each warning rule once across the group and preserves an active application from any copy.
+
+The lowest lexical ID supplies the text for ranking, with sorted-key JSON breaking ID ties. This makes results reproducible across input order. It can miss skills unique to a different copy. Descriptions are screened separately so words from adjacent listings cannot accidentally form a warning phrase.
 
 ## Quick start
 
@@ -44,7 +50,7 @@ flowchart LR
 - `job_discovery/similarity.py`: adapted original similarity module, with TF-IDF and bounded cosine scores.
 - `job_discovery/pipeline.py`: synthetic demo adapter for normalized deduplication, corpus scoring, simplified risk signals.
 - `job_discovery/api.py`: typed API and automatic OpenAPI documentation.
-- `tests/`: 12 checks for ranking, validation, risk signals and HTTP behavior.
+- `tests/`: 16 checks for ranking, validation, risk signals and HTTP behavior.
 
 ## Results and interpretation
 
