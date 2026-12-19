@@ -1,5 +1,7 @@
 # AI Job Discovery
 
+[Try the interactive browser demo](https://pushpak261.github.io/pushpak261/#ai-job-discovery) — a simplified client-side simulation with fictional data; the real backend runs locally.
+
 [![Job discovery checks](https://github.com/pushpak261/ai-job-discovery/actions/workflows/ci.yml/badge.svg)](https://github.com/pushpak261/ai-job-discovery/actions/workflows/ci.yml)
 
 The [sample request](examples/shortlist.json) has four job listings. Two describe the same Java role in Pune. The API returns three results, ranks the Java role first and flags a separate listing that asks for a registration fee. You can run the example locally with Python 3.12 and no API keys.
