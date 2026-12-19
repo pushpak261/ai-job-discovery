@@ -8,6 +8,7 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 
 const Copilot = lazy(() => import('./pages/Copilot'));
+const SemanticDiscovery = lazy(() => import('./pages/SemanticDiscovery'));
 const Help = lazy(() => import('./pages/Help'));
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const MarketIntel = lazy(() => import('./pages/MarketIntelligence'));
@@ -43,6 +44,7 @@ export default function App() {
           <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
             <Route path="/" element={<Dashboard />} />
             <Route path="/copilot" element={<Copilot />} />
+            <Route path="/semantic-discovery" element={<SemanticDiscovery />} />
             <Route path="/help" element={<Help />} />
             <Route path="/market-intelligence" element={<MarketIntel />} />
             <Route path="/analytics" element={<Analytics />} />

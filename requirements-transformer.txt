@@ -1,0 +1,2 @@
+-r requirements-platform.txt
+sentence-transformers==3.4.1

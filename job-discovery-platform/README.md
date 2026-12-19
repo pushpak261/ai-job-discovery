@@ -28,6 +28,10 @@ npm run dev
 
 Use the local dashboard for configuration and research. No credentials or applicant data are supplied. A new workspace starts empty. The public offline demo at the repository root is the easiest credential-free way to exercise the matching logic with synthetic data. Do not run live agents unless you have an authorized account, have reviewed configuration, and are complying with platform policies. Dry-run mode is the default; no live application automation is configured by this publication.
 
+## Semantic discovery
+
+The new Semantic discovery page uses the separate authenticated ranking service at port 8010. See the [operations walkthrough](../ops/discovery/README.md) for starting the API, Redis, Qdrant and worker. Configure VITE_DISCOVERY_URL when building the React app. Sign into the workspace and enter a locally configured ranking service key; the key is held in component memory only. The page accepts fictional listing JSON and returns ranked results with exact source citations; it never starts live provider agents.
+
 ## Layout
 
 | Directory | Contents |

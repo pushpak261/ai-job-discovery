@@ -1,0 +1,66 @@
+services:
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server","--save","","--appendonly","no"]
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  qdrant:
+    image: qdrant/qdrant:v1.13.6
+    volumes: [qdrant-data:/qdrant/storage]
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.discovery
+    environment:
+      DISCOVERY_API_KEYS: ${DISCOVERY_API_KEYS:?Set principal-to-key JSON}
+      DISCOVERY_REDIS_URL: redis://redis:6379/0
+      DISCOVERY_QDRANT_URL: http://qdrant:6333
+      DISCOVERY_RATE_LIMIT: ${DISCOVERY_RATE_LIMIT:-120}
+      DISCOVERY_CORS_ORIGINS: ${DISCOVERY_CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
+    ports: ["127.0.0.1:8010:8010"]
+    depends_on:
+      redis: {condition: service_healthy}
+      qdrant: {condition: service_started}
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://localhost:8010/health',timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile.discovery
+    environment:
+      DISCOVERY_REDIS_URL: redis://redis:6379/0
+      DISCOVERY_QDRANT_URL: http://qdrant:6333
+      DISCOVERY_RECLAIM_MS: ${DISCOVERY_RECLAIM_MS:-120000}
+    command: ["python","-m","job_discovery.worker"]
+    depends_on:
+      redis: {condition: service_healthy}
+      qdrant: {condition: service_started}
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    profiles: ["monitoring"]
+    volumes: [./ops/discovery/prometheus.yml:/etc/prometheus/prometheus.yml:ro]
+    secrets: [metrics_token]
+    ports: ["127.0.0.1:9091:9090"]
+    depends_on:
+      api: {condition: service_healthy}
+  grafana:
+    image: grafana/grafana:11.5.2
+    profiles: ["monitoring"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-local-only-change-me}
+    volumes:
+      - ./ops/discovery/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./ops/discovery/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports: ["127.0.0.1:3002:3000"]
+    depends_on: [prometheus]
+secrets:
+  metrics_token:
+    file: ${DISCOVERY_METRICS_TOKEN_FILE:-./ops/discovery/metrics-token.txt}
+volumes:
+  qdrant-data:

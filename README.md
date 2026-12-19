@@ -8,6 +8,31 @@ The [sample request](examples/shortlist.json) has four job listings. Two describ
 - [Offline ranking pipeline](job_discovery/pipeline.py) — reproducible Python example using [fictional listings](examples/shortlist.json). It does not apply for jobs.
 - [Duplicate handling tests](tests/test_duplicates.py) — compare the complete output across all six permutations of a three-listing batch.
 
+## Version 3: semantic retrieval service
+
+The authenticated v3 API provides synchronous and asynchronous ranking. A React **Semantic discovery** page in the full workspace calls this separate service. It is designed for supplied listings and synthetic profiles, not automated applications.
+
+```mermaid
+flowchart TD
+    UI[React workspace] --> API[FastAPI ranking service]
+    API --> Q[Redis Streams]
+    Q --> W[Ranking workers]
+    API --> V[(Qdrant)]
+    W --> V
+    API --> P[Prometheus]
+    P --> G[Grafana]
+```
+
+- [Semantic retrieval](job_discovery/semantic.py): deterministic concept-hash vectors by default; optional learned sentence-transformer model from a local trusted directory. Qdrant performs batch-filtered cosine search and deletes batch vectors afterward.
+- [Grounded explanations](job_discovery/grounding.py): exact source spans, matched/missing skills and optional local LLM drafts with validated citation indices. No inferred credentials or hiring probabilities.
+- [Async queue](job_discovery/queue.py): Redis Streams with bounded queue size, customer-scoped idempotency, expiring job data, worker leases and abandoned-job reclaim.
+- [Security and monitoring](job_discovery/service.py): distinct bearer keys, ownership checks, rate limits, bounded request body, sanitized validation errors and Prometheus metrics.
+- [Operations](ops/discovery/README.md): Compose walkthrough, Grafana, benchmark and Kubernetes configuration.
+
+The [semantic paraphrase fixture](evaluation/semantic_eval.py) tests five explicitly authored concept mappings. The configured default encoder retrieves the intended listing first in all five cases. This illustrates the curated vocabulary, not an independent model quality assessment. See the evaluation and performance artifacts in [GitHub Actions](https://github.com/pushpak261/ai-job-discovery/actions/workflows/ci.yml).
+
+Start the local platform using the operations guide. The v3 service runs on port 8010; the original unauthenticated v1/v2 demo remains a separate localhost-only service. The CI stack uses concept-hash embeddings, not downloaded model weights. Local LLM and transformer mode need user-supplied model assets; they are not claimed to be verified against real recruitment data. No paid cloud deployment is performed.
+
 ## Version 2: hybrid retrieval and source provenance
 
 The original TF-IDF endpoint remains available for comparison. The versioned endpoint combines BM25 text retrieval and structured skill coverage (55% / 45% when structured skills exist). BM25 document frequencies count duplicate groups once. Each source is scored independently; the strongest text match and the source IDs behind each structured skill are returned.

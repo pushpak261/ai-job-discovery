@@ -1,0 +1,19 @@
+.semantic-discovery{max-width:1000px;margin:0 auto;display:grid;gap:1.25rem}
+.semantic-discovery header h1{font-size:1.7rem;font-weight:650;margin-bottom:.4rem}
+.semantic-form,.semantic-results article{border:1px solid currentColor;border-color:color-mix(in srgb,currentColor 18%,transparent);border-radius:12px;padding:1rem;display:grid;gap:1rem}
+.semantic-form label{display:grid;gap:.4rem;font-size:.875rem;font-weight:550}
+.semantic-form input:not([type=checkbox]),.semantic-form textarea{width:100%;padding:.65rem .8rem;background:transparent;border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:7px;color:inherit;font:inherit}
+.semantic-form textarea{resize:vertical}
+.semantic-form .semantic-json{font-family:monospace;font-size:.8rem}
+.semantic-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem}
+.semantic-actions .semantic-check{display:flex;align-items:center;gap:.4rem;margin-right:auto}
+.semantic-actions button{padding:.6rem .9rem;border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:7px}
+.semantic-actions button[type=submit]{background:#2563eb;border-color:#2563eb;color:#fff;font-weight:600}
+.semantic-actions button:disabled{opacity:.5;cursor:not-allowed}
+.semantic-results{display:grid;gap:.8rem}
+.semantic-title{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.semantic-title h3{font-weight:650;font-size:1.05rem}
+.semantic-results article p{font-size:.875rem}
+.semantic-results blockquote{border-left:3px solid #2563eb;padding:.3rem .75rem;display:grid;gap:.2rem;font-size:.875rem;overflow-wrap:anywhere}
+.semantic-results cite{font-size:.72rem;opacity:.7;font-style:normal}
+.semantic-caution{color:#b45309}

@@ -7,3 +7,9 @@ venv/
 *.sqlite3
 *.log
 .pytest_cache/
+
+ops/discovery/metrics-token.txt
+ranking-results.json
+ranking-repeat.json
+semantic-results.json
+discovery-benchmark.json

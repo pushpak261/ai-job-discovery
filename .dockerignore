@@ -1,0 +1,11 @@
+.git
+.env
+.env.*
+**/__pycache__
+**/node_modules
+job-discovery-platform
+.venv
+ops/discovery/metrics-token.txt
+*.log
+ranking-results.json
+ranking-repeat.json
