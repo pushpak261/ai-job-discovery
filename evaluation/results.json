@@ -1,0 +1,129 @@
+{
+  "dataset": "synthetic-v1",
+  "listings": 12,
+  "models": {
+    "hybrid": {
+      "mean": {
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 1.0,
+        "recall_at_5": 1.0
+      },
+      "per_profile": [
+        {
+          "mrr_at_5": 1.0,
+          "ndcg_at_5": 1.0,
+          "profile": "java-backend",
+          "recall_at_5": 1.0,
+          "top_5": [
+            "java",
+            "java2",
+            "mixed",
+            "support",
+            "noise"
+          ]
+        },
+        {
+          "mrr_at_5": 1.0,
+          "ndcg_at_5": 1.0,
+          "profile": "frontend",
+          "recall_at_5": 1.0,
+          "top_5": [
+            "frontend",
+            "frontend2",
+            "mixed",
+            "noise",
+            "cpp"
+          ]
+        },
+        {
+          "mrr_at_5": 1.0,
+          "ndcg_at_5": 1.0,
+          "profile": "data-engineer",
+          "recall_at_5": 1.0,
+          "top_5": [
+            "data",
+            "data2",
+            "support",
+            "noise",
+            "cpp"
+          ]
+        },
+        {
+          "mrr_at_5": 1.0,
+          "ndcg_at_5": 1.0,
+          "profile": "platform-engineer",
+          "recall_at_5": 1.0,
+          "top_5": [
+            "platform2",
+            "platform",
+            "noise",
+            "cpp",
+            "data"
+          ]
+        }
+      ]
+    },
+    "tfidf": {
+      "mean": {
+        "mrr_at_5": 1.0,
+        "ndcg_at_5": 0.998155,
+        "recall_at_5": 1.0
+      },
+      "per_profile": [
+        {
+          "mrr_at_5": 1.0,
+          "ndcg_at_5": 1.0,
+          "profile": "java-backend",
+          "recall_at_5": 1.0,
+          "top_5": [
+            "java",
+            "java2",
+            "mixed",
+            "support",
+            "noise"
+          ]
+        },
+        {
+          "mrr_at_5": 1.0,
+          "ndcg_at_5": 1.0,
+          "profile": "frontend",
+          "recall_at_5": 1.0,
+          "top_5": [
+            "frontend",
+            "frontend2",
+            "mixed",
+            "noise",
+            "cpp"
+          ]
+        },
+        {
+          "mrr_at_5": 1.0,
+          "ndcg_at_5": 0.9926195041747018,
+          "profile": "data-engineer",
+          "recall_at_5": 1.0,
+          "top_5": [
+            "data",
+            "data2",
+            "noise",
+            "support",
+            "cpp"
+          ]
+        },
+        {
+          "mrr_at_5": 1.0,
+          "ndcg_at_5": 1.0,
+          "profile": "platform-engineer",
+          "recall_at_5": 1.0,
+          "top_5": [
+            "platform2",
+            "platform",
+            "noise",
+            "cpp",
+            "data"
+          ]
+        }
+      ]
+    }
+  },
+  "profiles": 4
+}

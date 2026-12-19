@@ -1,0 +1,203 @@
+{
+  "note": "Hand-authored synthetic retrieval cases; not recruiter judgments or an unbiased test set. Unlisted IDs have relevance 0. Relevance 3 = direct match, 2 = close role, 1 = adjacent role.",
+  "jobs": [
+    {
+      "id": "java",
+      "title": "Java Backend Engineer",
+      "company": "Ridge Labs",
+      "location": "Pune",
+      "description": "Build REST services with Spring Boot, Kafka and PostgreSQL. Java required.",
+      "skills": [
+        "Java",
+        "Spring Boot",
+        "Kafka",
+        "PostgreSQL"
+      ]
+    },
+    {
+      "id": "java2",
+      "title": "Software Engineer",
+      "company": "Birch Systems",
+      "location": "Bengaluru",
+      "description": "Build Java services and REST APIs with Spring Boot and MySQL.",
+      "skills": [
+        "Java",
+        "Spring Boot",
+        "MySQL"
+      ]
+    },
+    {
+      "id": "frontend",
+      "title": "Frontend Engineer",
+      "company": "Fictional Web",
+      "location": "Remote",
+      "description": "Build React dashboards using TypeScript, accessibility and CSS.",
+      "skills": [
+        "React",
+        "TypeScript",
+        "CSS"
+      ]
+    },
+    {
+      "id": "frontend2",
+      "title": "UI Developer",
+      "company": "Quartz Studio",
+      "location": "Pune",
+      "description": "React and JavaScript interfaces with automated tests.",
+      "skills": [
+        "React",
+        "JavaScript"
+      ]
+    },
+    {
+      "id": "data",
+      "title": "Data Engineer",
+      "company": "Cedar Analytics",
+      "location": "Pune",
+      "description": "Python, SQL, Apache Spark and data pipelines.",
+      "skills": [
+        "Python",
+        "SQL",
+        "Spark"
+      ]
+    },
+    {
+      "id": "data2",
+      "title": "Analytics Engineer",
+      "company": "Amber Data",
+      "location": "Remote",
+      "description": "SQL and Python data models, warehouse pipelines.",
+      "skills": [
+        "SQL",
+        "Python"
+      ]
+    },
+    {
+      "id": "platform",
+      "title": "Site Reliability Engineer",
+      "company": "Cloud Grove",
+      "location": "Bengaluru",
+      "description": "Kubernetes, Docker, Prometheus and incident response.",
+      "skills": [
+        "Kubernetes",
+        "Docker",
+        "Prometheus"
+      ]
+    },
+    {
+      "id": "platform2",
+      "title": "Platform Engineer",
+      "company": "Maple Cloud",
+      "location": "Remote",
+      "description": "Docker, Kubernetes, Terraform and cloud automation.",
+      "skills": [
+        "Docker",
+        "Kubernetes",
+        "Terraform"
+      ]
+    },
+    {
+      "id": "mixed",
+      "title": "Full Stack Engineer",
+      "company": "Northwind Demo",
+      "location": "Pune",
+      "description": "React, Java, Spring Boot and TypeScript full stack.",
+      "skills": [
+        "Java",
+        "Spring Boot",
+        "React",
+        "TypeScript"
+      ]
+    },
+    {
+      "id": "noise",
+      "title": "Marketing Associate",
+      "company": "Demo Retail",
+      "location": "Remote",
+      "description": "Coordinate sales and social campaigns. JavaScript Java Python Docker SQL listed as unrelated search tags.",
+      "skills": [
+        "Marketing"
+      ]
+    },
+    {
+      "id": "support",
+      "title": "Application Support Engineer",
+      "company": "Sample Works",
+      "location": "Pune",
+      "description": "Investigate SQL queries, Linux logs and Java service issues.",
+      "skills": [
+        "SQL",
+        "Linux",
+        "Java"
+      ]
+    },
+    {
+      "id": "cpp",
+      "title": "Embedded Developer",
+      "company": "Acorn Devices",
+      "location": "Pune",
+      "description": "C++ firmware and embedded development.",
+      "skills": [
+        "C++",
+        "Linux"
+      ]
+    }
+  ],
+  "profiles": [
+    {
+      "id": "java-backend",
+      "skills": [
+        "Java",
+        "Spring Boot",
+        "Kafka",
+        "PostgreSQL"
+      ],
+      "relevance": {
+        "java": 3,
+        "java2": 2,
+        "mixed": 2,
+        "support": 1
+      }
+    },
+    {
+      "id": "frontend",
+      "skills": [
+        "React",
+        "TS",
+        "JavaScript",
+        "CSS"
+      ],
+      "relevance": {
+        "frontend": 3,
+        "frontend2": 2,
+        "mixed": 2
+      }
+    },
+    {
+      "id": "data-engineer",
+      "skills": [
+        "Python",
+        "SQL",
+        "Spark"
+      ],
+      "relevance": {
+        "data": 3,
+        "data2": 2,
+        "support": 1
+      }
+    },
+    {
+      "id": "platform-engineer",
+      "skills": [
+        "Docker",
+        "Kubernetes",
+        "Prometheus",
+        "Terraform"
+      ],
+      "relevance": {
+        "platform": 3,
+        "platform2": 3
+      }
+    }
+  ]
+}

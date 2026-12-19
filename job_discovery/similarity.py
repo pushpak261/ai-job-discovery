@@ -86,6 +86,6 @@ class VectorSimilarityFilter:
 
         # Calculate dot product only on intersecting words for O(K) speed
         intersection = set(self.resume_tfidf.keys()) & set(job_tfidf.keys())
-        dot_product = sum(self.resume_tfidf[w] * job_tfidf[w] for w in intersection)
+        dot_product = sum(self.resume_tfidf[w] * job_tfidf[w] for w in sorted(intersection))
 
         return min(1.0, max(0.0, dot_product / (self.mag_resume * mag_job)))
