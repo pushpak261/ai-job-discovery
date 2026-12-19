@@ -1,0 +1,232 @@
+from datetime import UTC, datetime
+import asyncio
+
+from fastapi import APIRouter, HTTPException, Query, Response
+from sqlalchemy import func, select, update
+
+from api.deps import state
+from src.naukri_agent.models.db_schema import Application as DBApplication
+from src.naukri_agent.models.db_schema import Job as DBJob
+from src.naukri_agent.models.db_schema import RunLog as DBRunLog
+
+router = APIRouter(tags=["applications"])
+
+
+@router.get("/api/applications")
+async def get_applications(
+    response: Response,
+    page: int = Query(1, ge=1),
+    per_page: int = Query(20, ge=1, le=100),
+    status: str = Query("", max_length=50),
+    sort: str = Query("newest", max_length=20),
+    source: str = Query("", max_length=20),
+):
+    response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+    response.headers["Pragma"] = "no-cache"
+    response.headers["Expires"] = "0"
+    session_factory = await state.db_manager.get_session_factory()
+    async with session_factory() as session:
+        # Join job in a single query instead of one round-trip per application
+        # (was a 1+N query on every /api/applications call).
+        query = select(DBApplication, DBJob).join(DBJob, DBApplication.job_id == DBJob.id)
+        count_query = select(func.count(DBApplication.id))
+
+        if sort == "newest":
+            query = query.order_by(DBApplication.applied_at.desc())
+        elif sort == "oldest":
+            query = query.order_by(DBApplication.applied_at)
+        elif sort == "score_desc":
+            query = query.order_by(DBApplication.match_score.desc())
+        elif sort == "score_asc":
+            query = query.order_by(DBApplication.match_score)
+
+        if status:
+            query = query.where(DBApplication.status == status)
+            count_query = count_query.where(DBApplication.status == status)
+
+        if source:
+            query = query.where(DBApplication.source == source)
+            count_query = count_query.where(DBApplication.source == source)
+
+        total = (await session.execute(count_query)).scalar_one()
+        offset = (page - 1) * per_page
+        result = await session.execute(query.offset(offset).limit(per_page))
+        rows = result.all()
+
+        items = []
+        for app, job in rows:
+            items.append(
+                {
+                    "id": app.id,
+                    "job_id": app.job_id,
+                    "job_title": job.title if job else "Unknown",
+                    "company": job.company if job else "Unknown",
+                    "location": job.location if job else "",
+                    "url": job.url if job else "",
+                    "match_score": app.match_score,
+                    "status": app.status,
+                    "source": getattr(app, "source", "naukri"),
+                    "match_reasoning": app.match_reasoning,
+                    "matching_skills": app.matching_skills,
+                    "missing_skills": app.missing_skills,
+                    "error_message": app.error_message,
+                    "applied_at": app.applied_at.isoformat() if app.applied_at else "",
+                    "retry_count": app.retry_count,
+                    "max_retries": app.max_retries,
+                    "last_retry_at": app.last_retry_at.isoformat() if app.last_retry_at else None,
+                    "retryable": app.status in ("failed", "error")
+                    and app.retry_count < app.max_retries,
+                }
+            )
+
+        return {"items": items, "total": total, "page": page, "per_page": per_page}
+
+
+@router.post("/api/applications/{app_id}/retry")
+async def retry_application(app_id: int):
+    """Mark a failed application for retry (reset status to pending)."""
+    session_factory = await state.db_manager.get_session_factory()
+    async with session_factory() as session:
+        result = await session.execute(select(DBApplication).where(DBApplication.id == app_id))
+        app = result.scalar_one_or_none()
+        if not app:
+            raise HTTPException(status_code=404, detail="Application not found")
+
+        if app.status not in ("failed", "error"):
+            raise HTTPException(409, "Only failed applications can be retried")
+
+        if app.retry_count >= app.max_retries:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Max retries ({app.max_retries}) reached for this application",
+            )
+
+        app.status = "pending_retry"
+        app.retry_count = app.retry_count + 1
+        app.last_retry_at = datetime.now(UTC)
+        app.error_message = ""
+        await session.commit()
+
+        return {
+            "status": "queued",
+            "message": f"Application queued for retry (attempt {app.retry_count}/{app.max_retries})",
+            "app_id": app.id,
+            "retry_count": app.retry_count,
+        }
+
+
+@router.post("/api/applications/retry-all-failed")
+async def retry_all_failed():
+    """Queue all failed applications for retry."""
+    session_factory = await state.db_manager.get_session_factory()
+    async with session_factory() as session:
+        result = await session.execute(
+            select(DBApplication).where(
+                DBApplication.status.in_(["failed", "error"]),
+                DBApplication.retry_count < DBApplication.max_retries,
+            )
+        )
+        apps = result.scalars().all()
+        now = datetime.now(UTC)
+        count = 0
+        for app in apps:
+            app.status = "pending_retry"
+            app.retry_count = app.retry_count + 1
+            app.last_retry_at = now
+            app.error_message = ""
+            count += 1
+        await session.commit()
+
+        return {
+            "status": "queued",
+            "message": f"{count} applications queued for retry",
+            "count": count,
+        }
+
+
+@router.post("/api/applications/sync-status")
+async def sync_application_statuses():
+    from api.application_sync import sync_applications
+    from api.scheduler import any_agent_running
+
+    task = getattr(state, "application_sync_task", None)
+    if task is not None and not task.done():
+        return {"status": "running", "message": "Status sync is already running", "synced_count": 0}
+    if any_agent_running():
+        raise HTTPException(409, "Stop agents before syncing the current Naukri session")
+    state.application_sync_task = asyncio.create_task(sync_applications())
+    return {"status": "queued", "message": "Naukri verification started. Results appear when the check finishes.", "synced_count": 0}
+
+
+@router.get("/api/applications/sync-status")
+async def get_sync_status():
+    """Get the last sync status for all jobs."""
+    session_factory = await state.db_manager.get_session_factory()
+    async with session_factory() as session:
+        result = await session.execute(
+            select(
+                DBJob.id, DBJob.title, DBJob.company, DBJob.naukri_status, DBJob.status_last_synced
+            )
+            .where(DBJob.naukri_status != "")
+            .order_by(DBJob.status_last_synced.desc().nullslast())
+            .limit(100)
+        )
+        items = [
+            {
+                "id": row.id,
+                "title": row.title,
+                "company": row.company,
+                "naukri_status": row.naukri_status,
+                "last_synced": (
+                    row.status_last_synced.isoformat() if row.status_last_synced else None
+                ),
+            }
+            for row in result.all()
+        ]
+        return {"items": items, **getattr(state, "application_sync_result", {"running": False})}
+
+
+@router.get("/api/run-logs")
+async def get_run_logs(limit: int = Query(10, ge=1, le=100)):
+    logs = await state.repo.get_run_stats(limit=limit)
+    return {"items": logs}
+
+
+@router.get("/api/run-logs/{run_id}/jobs")
+async def get_run_jobs(run_id: int):
+    session_factory = await state.db_manager.get_session_factory()
+    async with session_factory() as session:
+        run_result = await session.execute(select(DBRunLog).where(DBRunLog.id == run_id))
+        run_log = run_result.scalar_one_or_none()
+        if not run_log:
+            raise HTTPException(status_code=404, detail="Run log not found")
+
+        cutoff = run_log.started_at
+        result = await session.execute(
+            select(DBApplication, DBJob)
+            .join(DBJob, DBApplication.job_id == DBJob.id)
+            .where(DBApplication.applied_at >= cutoff)
+            .order_by(DBApplication.applied_at.desc())
+        )
+        items = []
+        for app, job in result.all():
+            items.append(
+                {
+                    "job_title": job.title,
+                    "company": job.company,
+                    "match_score": app.match_score,
+                    "status": app.status,
+                    "applied_at": app.applied_at.isoformat() if app.applied_at else "",
+                    "matching_skills": app.matching_skills,
+                    "missing_skills": app.missing_skills,
+                }
+            )
+        return {
+            "items": items,
+            "run": {
+                "id": run_log.id,
+                "started_at": run_log.started_at.isoformat() if run_log.started_at else "",
+                "keywords": run_log.search_keywords,
+                "status": run_log.status,
+            },
+        }

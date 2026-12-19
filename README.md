@@ -2,9 +2,11 @@
 
 [![Job discovery checks](https://github.com/pushpak261/ai-job-discovery/actions/workflows/ci.yml/badge.svg)](https://github.com/pushpak261/ai-job-discovery/actions/workflows/ci.yml)
 
-A public, runnable portfolio edition of my résumé project. It demonstrates explainable opportunity matching, TF-IDF/cosine relevance, normalized listing deduplication, and transparent screening signals using fictional data.
+A public, runnable portfolio edition of my résumé project.
 
-**Scope:** The original project is a larger private Python/FastAPI/React system with optional Gemini matching, operational workflows and application history. This public edition extracts reviewed source modules for skill evidence and similarity, and adds AI-assisted demonstration adapters, API validation, synthetic fixtures and tests. It excludes live account integrations, personal résumés, credentials, log files, database records and private Git history. It does not call an AI provider or submit job applications.
+**Full application source:** [full-app/](full-app/README.md) contains the sanitized original React/TypeScript dashboard, FastAPI backend, agent/provider integrations, services, migrations and test suites. The lightweight offline demo below remains independently runnable. It demonstrates explainable opportunity matching, TF-IDF/cosine relevance, normalized listing deduplication, and transparent screening signals using fictional data.
+
+**Scope:** The original project is a larger private Python/FastAPI/React system with optional Gemini matching, operational workflows and application history. The root demo extracts reviewed source modules for skill evidence and similarity, and adds AI-assisted demonstration adapters, API validation, synthetic fixtures and tests. A separate sanitized snapshot of the full application is included in `full-app/`. It excludes live account integrations, personal résumés, credentials, log files, database records and private Git history. It does not call an AI provider or submit job applications.
 
 ## Quick start
 

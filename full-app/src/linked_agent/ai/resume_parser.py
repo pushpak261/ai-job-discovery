@@ -1,0 +1,181 @@
+"""
+Resume parser for the LinkedIn Agent.
+Parses PDF resumes using PyMuPDF with Gemini LLM for structured extraction.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from src.linked_agent.bot.interfaces import ILLMProvider, IRepository
+from src.linked_agent.config.settings import Settings
+from src.linked_agent.models.entities import ResumeProfile
+from src.linked_agent.utils.logger import get_logger
+
+logger = get_logger(__name__)
+
+
+class LinkedInResumeParser:
+    """Parse PDF resumes into structured ResumeProfile using AI."""
+
+    def __init__(
+        self,
+        llm_provider: ILLMProvider,
+        repository: IRepository,
+        settings: Settings,
+    ) -> None:
+        self._llm = llm_provider
+        self._repo = repository
+        self._settings = settings
+
+    async def parse(self, pdf_path: str) -> ResumeProfile:
+        """Share PDF/DOCX/OCR, reviewed facts and cache handling with Naukri."""
+        import dataclasses
+        from src.naukri_agent.ai.resume_parser import ResumeParser as SharedResumeParser
+
+        if self._settings.ai.use_gemini and not self._settings.ai.gemini_api_key:
+            raise ValueError('Configure your Gemini API key before AI resume parsing.')
+        parsed = await SharedResumeParser(self._llm, self._repo, self._settings).parse(pdf_path)
+        fields = {field.name for field in dataclasses.fields(ResumeProfile)}
+        return ResumeProfile(**{
+            key: value for key, value in dataclasses.asdict(parsed).items() if key in fields
+        })
+
+    def _extract_text(self, path: Path) -> str:
+        """Extract text from a PDF file."""
+        try:
+            import fitz  # PyMuPDF
+
+            doc = fitz.open(str(path))
+            text = ""
+            for page in doc:
+                text += page.get_text()
+            doc.close()
+            return text.strip()
+        except ImportError:
+            logger.warning("PyMuPDF not installed. Install with: pip install pymupdf")
+            return ""
+        except Exception as e:
+            logger.error(f"Failed to extract PDF text: {e}")
+            return ""
+
+    async def _parse_with_ai(self, raw_text: str, file_hash: str) -> ResumeProfile:
+        """Use Gemini LLM to parse resume text into structured data."""
+        prompt = f"""Parse the following resume text into a structured JSON profile.
+
+RESUME TEXT:
+{raw_text[:6000]}
+
+Return a JSON object with these fields:
+- "name": string
+- "email": string
+- "phone": string
+- "current_title": string (most recent job title)
+- "summary": string (2-3 sentence professional summary)
+- "total_experience_years": number
+- "skills": array of strings (all skills mentioned)
+- "technical_skills": array of strings (programming languages, frameworks, tools)
+- "soft_skills": array of strings
+- "job_titles_held": array of strings (all job titles in chronological order)
+- "education": array of objects with "degree", "institution", "year", "start_date", "end_date", "major", "grade". Preserve stated month/year precision and grade scales/percentages without converting units; leave missing facts empty.
+- "work_experience": array of objects with "title", "company", "duration", "location", "description". Copy each role's stated location; never substitute the candidate's current city.
+- "projects": array of supported project objects with "name", "description" and "highlights"
+- "certifications": array of strings
+- "languages": array of strings
+- "key_achievements": array of strings
+
+Return ONLY the JSON, no other text."""
+
+        try:
+            response = await self._llm.generate_content(
+                prompt=prompt,
+                temperature=0.1,
+                max_output_tokens=4096,
+                response_mime_type="application/json",
+            )
+
+            cleaned = response.strip()
+            if cleaned.startswith("```"):
+                cleaned = cleaned.split("```")[1]
+                if cleaned.startswith("json"):
+                    cleaned = cleaned[4:]
+
+            data = json.loads(cleaned)
+
+            return ResumeProfile(
+                name=data.get("name", ""),
+                email=data.get("email", ""),
+                phone=data.get("phone", ""),
+                current_title=data.get("current_title", ""),
+                summary=data.get("summary", ""),
+                total_experience_years=float(data.get("total_experience_years", 0)),
+                skills=data.get("skills", []),
+                technical_skills=data.get("technical_skills", []),
+                soft_skills=data.get("soft_skills", []),
+                job_titles_held=data.get("job_titles_held", []),
+                education=data.get("education", []),
+                work_experience=data.get("work_experience", []),
+                certifications=data.get("certifications", []),
+                languages=data.get("languages", []),
+                key_achievements=data.get("key_achievements", []),
+                projects=data.get("projects", []),
+                file_hash=file_hash,
+                raw_text=raw_text,
+            )
+
+        except Exception as e:
+            logger.error(f"AI resume parsing failed: {e}")
+            return self._parse_basic(raw_text, file_hash)
+
+    def _parse_basic(self, raw_text: str, file_hash: str) -> ResumeProfile:
+        """Basic regex-based parsing fallback."""
+        import re
+
+        # Extract email
+        email_match = re.search(r"[\w.+-]+@[\w-]+\.[\w.-]+", raw_text)
+        email = email_match.group(0) if email_match else ""
+
+        # Extract phone
+        phone_match = re.search(r"\b\d{10}\b", raw_text)
+        if not phone_match:
+            phone_match = re.search(r"\b\d{3}[-.\s]?\d{3}[-.\s]?\d{4}\b", raw_text)
+        phone = phone_match.group(0) if phone_match else ""
+
+        # Extract name (usually first line)
+        lines = [line.strip() for line in raw_text.split("\n") if line.strip()]
+        name = lines[0] if lines else ""
+
+        return ResumeProfile(
+            name=name,
+            email=email,
+            phone=phone,
+            file_hash=file_hash,
+            raw_text=raw_text,
+        )
+
+    def _profile_from_json(self, json_str: str) -> ResumeProfile:
+        """Reconstruct a ResumeProfile from cached JSON."""
+        try:
+            data = json.loads(json_str)
+            return ResumeProfile(
+                name=data.get("name", ""),
+                email=data.get("email", ""),
+                phone=data.get("phone", ""),
+                current_title=data.get("current_title", ""),
+                summary=data.get("summary", ""),
+                total_experience_years=float(data.get("total_experience_years", 0)),
+                skills=data.get("skills", []),
+                technical_skills=data.get("technical_skills", []),
+                soft_skills=data.get("soft_skills", []),
+                job_titles_held=data.get("job_titles_held", []),
+                education=data.get("education", []),
+                work_experience=data.get("work_experience", []),
+                certifications=data.get("certifications", []),
+                languages=data.get("languages", []),
+                key_achievements=data.get("key_achievements", []),
+                projects=data.get("projects", []),
+            )
+        except Exception as e:
+            logger.error(f"Failed to reconstruct profile from cache: {e}")
+            return ResumeProfile()

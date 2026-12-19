@@ -1,0 +1,45 @@
+"""
+Unit tests for Location (city) combobox answer formatting and cleaning.
+"""
+
+from unittest.mock import AsyncMock, MagicMock
+import pytest
+
+from src.linked_agent.ai.question_answerer import LinkedInQuestionAnswerer
+from src.linked_agent.models.entities import ResumeProfile
+
+
+@pytest.fixture
+def mock_settings():
+    """Mock settings with location Pune."""
+    settings = MagicMock()
+    settings.ai.use_gemini = True
+    settings.ai.gemini_api_key = "test_key"
+    settings.profile.current_location = "Pune"
+    return settings
+
+
+@pytest.fixture
+def sample_resume():
+    """Sample resume profile."""
+    return ResumeProfile(
+        name="Alex Example",
+        email="candidate@example.com",
+        phone="9000000000",
+        current_title="Software Engineer",
+        skills=["Python"],
+        total_experience_years=3,
+    )
+
+
+def test_location_question_answering(mock_settings, sample_resume):
+    """Preserve the configured location without inventing a region."""
+    answerer = LinkedInQuestionAnswerer(AsyncMock(), mock_settings, sample_resume)
+
+    q = {"question": "Location (city)*", "field_type": "text"}
+    cleaned_ans = answerer._clean_and_validate_answer(q, "Pune")
+    assert cleaned_ans == "Pune"
+
+    q2 = {"question": "City", "field_type": "text"}
+    cleaned_ans2 = answerer._clean_and_validate_answer(q2, "")
+    assert cleaned_ans2 == ""

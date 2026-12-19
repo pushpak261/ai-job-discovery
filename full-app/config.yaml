@@ -1,0 +1,19 @@
+# Neutral local configuration (no personal data).
+naukri:
+  email: ""
+  password: ""
+ai:
+  use_gemini: false
+  enable_matching: false
+application:
+  dry_run: true
+  daily_cap: 1
+  skip_external_apply: true
+  email_notifications_enabled: false
+search:
+  keywords: ["Software Engineer"]
+  locations: []
+  max_pages: 1
+resume:
+  path: data/resumes/example.pdf
+profile: {}

@@ -1,0 +1,16 @@
+.git
+.env
+.env.*
+data/
+*.pdf
+*.enc
+*.sqlite*
+*.db
+*.log
+debug_artifacts/
+debug_screenshot.png
+node_modules/
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
