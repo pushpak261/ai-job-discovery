@@ -1,0 +1,58 @@
+{
+  "profile": {
+    "skills": [
+      "Java",
+      "Spring Boot",
+      "SQL"
+    ],
+    "preferred_locations": [
+      "Pune"
+    ],
+    "total_experience_years": 2
+  },
+  "jobs": [
+    {
+      "id": "demo-1",
+      "title": "Java Backend Engineer",
+      "company": "Example Product A",
+      "location": "Pune",
+      "description": "Build Java Spring Boot REST services using SQL.",
+      "skills": [
+        "Java",
+        "Spring Boot",
+        "SQL"
+      ],
+      "experience": "1-3 years"
+    },
+    {
+      "id": "demo-2",
+      "title": "Java Backend Engineer",
+      "company": "Example Product A",
+      "location": "Pune",
+      "description": "Build Java Spring Boot REST services using SQL.",
+      "skills": [
+        "Java",
+        "SQL"
+      ]
+    },
+    {
+      "id": "demo-3",
+      "title": "Frontend Developer",
+      "company": "Example Product B",
+      "location": "Mumbai",
+      "description": "React JavaScript frontend.",
+      "skills": [
+        "React",
+        "JavaScript"
+      ]
+    },
+    {
+      "id": "demo-4",
+      "title": "Software Developer",
+      "company": "Example Listing C",
+      "location": "Pune",
+      "description": "Guaranteed offer after registration fee. Contact via WhatsApp.",
+      "skills": []
+    }
+  ]
+}
