@@ -1,8 +1,8 @@
-# AI-Assisted Job Discovery & Listing Risk Analysis
+# AI Job Discovery
 
 [![Job discovery checks](https://github.com/pushpak261/ai-job-discovery/actions/workflows/ci.yml/badge.svg)](https://github.com/pushpak261/ai-job-discovery/actions/workflows/ci.yml)
 
-Rank job listings against a skills profile and inspect the evidence behind each result. The offline API uses TF-IDF cosine similarity, skill aliases and explicit review rules. It runs without credentials or external model calls.
+The [sample request](examples/shortlist.json) has four job listings. Two describe the same Java role in Pune. The API returns three results, ranks the Java role first and flags a separate listing that asks for a registration fee. You can run the example locally with Python 3.12 and no API keys.
 
 - [FastAPI and React application](job-discovery-platform/README.md) — dashboard, provider integrations, services, migrations and tests. The published snapshot excludes private résumés, logs, credentials and operational data.
 - [Offline ranking pipeline](job_discovery/pipeline.py) — reproducible Python example using [fictional listings](examples/shortlist.json). It does not apply for jobs.
@@ -46,17 +46,13 @@ flowchart LR
     F --> G[Ranked shortlist with explanations]
 ```
 
-- `job_discovery/opportunity.py`: reviewed original evidence module; alias matching, missing evidence, preferences, eligibility cautions.
-- `job_discovery/similarity.py`: adapted original similarity module, with TF-IDF and bounded cosine scores.
-- `job_discovery/pipeline.py`: synthetic demo adapter for normalized deduplication, corpus scoring, simplified risk signals.
-- `job_discovery/api.py`: typed API and automatic OpenAPI documentation.
-- `tests/`: 16 checks for ranking, validation, risk signals and HTTP behavior.
+[Skill matching](job_discovery/opportunity.py) handles aliases such as JS and JavaScript. [Similarity scoring](job_discovery/similarity.py) compares the profile and listing using TF-IDF and cosine similarity. The [pipeline](job_discovery/pipeline.py) sorts by similarity and returns warning signals separately.
 
-## Results and interpretation
+## Reading the results
 
-The [original engineering case study](https://github.com/pushpak261/pushpak261/blob/main/case-studies/ai-job-discovery.md) describes reported observations from the full project, including 982 raw listings reduced to 94 unique entries. Those original observations are not reproduced by this small public fixture. The fixture contains four fictional listings, one duplicate and three unique results.
+Two openings at the same company can share a title and location. The grouping rule can merge them. A high match score says how closely the text matches the profile. A warning is a reason to read the listing carefully, not a verdict on the employer.
 
-Risk scores are heuristic review signals, not fraud determinations. Exact title/company/location deduplication can merge distinct roles in a real dataset. Similarity is a relevance signal, not a hiring probability. This demo is local-only, unauthenticated and does not store user data; no real resumes should be submitted.
+The [case study](https://github.com/pushpak261/pushpak261/blob/main/case-studies/ai-job-discovery.md) covers a larger run with the full application. The four sample listings only exercise the offline API. Keep the demo on localhost and use fictional data because the endpoint has no authentication.
 
 ## Author
 
