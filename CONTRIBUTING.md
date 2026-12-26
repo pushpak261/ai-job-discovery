@@ -1,5 +1,17 @@
 # Contributing to AI Job Discovery
 
+## Try a duplicate listing
+
+From the repository root with Python 3.12, run:
+
+```sh
+python -m examples.duplicate_warning
+```
+
+This uses only the standard library and the offline pipeline. The [example](examples/duplicate_warning.py) runs the [fictional sample](examples/shortlist.json) twice. On the second pass it adds a registration fee to the description of the duplicate, `demo-2`, in memory. It does not edit the file. Expect four listings to become three results, with the top result `demo-1` showing both source IDs. Its warning score should change from 0 to 60 while similarity stays at 0.8660. This is a rule match, not a verdict about the employer.
+
+If you get a different result, [report a ranking problem](https://github.com/pushpak261/ai-job-discovery/issues/new?template=ranking.md) with the command and output. Keep the input fictional.
+
 ## Check a ranking change
 
 Run these commands from the repository root using Python 3.12. The offline comparison needs no API keys or external services.

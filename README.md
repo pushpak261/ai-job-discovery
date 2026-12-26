@@ -70,6 +70,14 @@ The comparison shows changes in the top five and flags individual score drops ev
 
 ## What happens when two sources disagree?
 
+Try the offline example from the repository root with Python 3.12. It needs no packages, API keys or server:
+
+```sh
+python -m examples.duplicate_warning
+```
+
+The second copy adds a registration fee. The top result keeps the same similarity and gains a warning. [Expected output and reproduction steps](CONTRIBUTING.md#try-a-duplicate-listing) · [Report a ranking problem](https://github.com/pushpak261/ai-job-discovery/issues/new?template=ranking.md)
+
 Suppose one copy advertises a Java role and another asks for a registration fee. Keeping only the first copy could hide the fee. The offline pipeline groups normalized title, company and location before computing document frequencies. It returns the contributing `source_ids`, counts each warning rule once across the group and preserves an active application from any copy.
 
 In the original TF-IDF endpoint, the lowest lexical ID supplies the text for ranking, with sorted-key JSON breaking ID ties. This makes results reproducible across input order. It can miss skills unique to a different copy. Descriptions are screened separately so words from adjacent listings cannot accidentally form a warning phrase.
