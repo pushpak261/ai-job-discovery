@@ -125,3 +125,7 @@ The [case study](https://github.com/pushpak261/pushpak261/blob/main/case-studies
 ## Author
 
 [Pushpak Pandharpatte](https://github.com/pushpak261) — original project and portfolio. Public edition prepared with AI assistance.
+
+## License
+
+The original project code and documentation are available under the [MIT License](LICENSE). Third-party dependencies, icons, logos and other third-party materials retain their own terms. The license does not grant access to external services.
