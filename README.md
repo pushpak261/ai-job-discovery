@@ -57,6 +57,15 @@ python -m evaluation.run --output ranking-results.json
 
 The [fixture](evaluation/fixtures.json) contains **12 fictional listings and four hand-authored profiles** with graded relevance labels. The [evaluation script](evaluation/run.py) reports per-profile top-five results and aggregate metrics. The [results](evaluation/results.json) are a small synthetic regression check, not evidence of generalization or hiring accuracy. The baseline already performs very well on these examples. Independent, consented, de-identified evaluation is needed before claiming improved real-world retrieval.
 
+To see which profile gained or lost ranking quality after a change, run:
+
+```sh
+python -m evaluation.run --output candidate.json
+python -m evaluation.compare evaluation/results.json candidate.json
+```
+
+The comparison shows changes in the top five and flags individual score drops even if the average is unchanged. See the [contributor guide](CONTRIBUTING.md) for exit codes and how to reproduce a ranking issue.
+
 [Hybrid implementation](job_discovery/ranking.py) · [Ranking tests](tests/test_hybrid_ranking.py) · [Evaluation tests](tests/test_evaluation.py)
 
 ## What happens when two sources disagree?
