@@ -21,6 +21,7 @@ jobs:
           PYTHONHASHSEED=1 python -m evaluation.run --output ranking-results.json
           PYTHONHASHSEED=71 python -m evaluation.run --output ranking-repeat.json
           cmp ranking-results.json ranking-repeat.json
+          python -m evaluation.compare evaluation/results.json ranking-results.json
           cmp ranking-results.json evaluation/results.json
       - uses: actions/upload-artifact@v4
         with:
